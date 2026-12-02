@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pet care replies study</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#d9dce1; --accent:#1f5fbf; --bg:#f4f5f7; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1260px; margin:0 auto; padding:24px 24px 64px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 32px; max-width:760px; margin:24px auto; }
+  h1 { font-size:24px; margin:0 0 12px; }
+  h2 { font-size:18px; margin:28px 0 8px; }
+  p { margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:14px; }
+  button.primary { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-size:16px; cursor:pointer; }
+  button.primary:disabled { background:#9db3d6; cursor:not-allowed; }
+  .progress { font-size:14px; color:var(--muted); margin-bottom:8px; }
+  .msg { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; max-width:860px; }
+  .msg .label { font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .bubble { background:#e9eef6; border-radius:14px; padding:12px 16px; white-space:pre-wrap; }
+  .bubble .pet { font-weight:600; display:block; margin-bottom:6px; }
+  .instr { font-size:17px; font-weight:600; margin:20px 0 4px; }
+  .hint { font-size:14px; color:var(--muted); margin-bottom:14px; }
+  .callout { background:#fff7e0; border:1px solid #f0d48a; border-radius:10px; padding:10px 14px; margin:10px 0 12px; max-width:860px; font-size:15px; }
+  .replies { display:flex; gap:20px; justify-content:flex-start; align-items:flex-start; overflow-x:auto; padding-bottom:6px; }
+  .replies > .col:first-child { margin-left:auto; } .replies > .col:last-child { margin-right:auto; }
+  .widenote { font-size:14px; color:#8a4b00; margin:-6px 0 12px; }
+  .col { display:flex; flex-direction:column; align-items:center; }
+  .col .name { font-weight:700; margin-bottom:8px; font-size:16px; }
+  .phone { border:10px solid #2b2b2e; border-radius:28px; overflow:hidden; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .scroller { overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+  .scroller img { display:block; }
+  .pad { height:12px; }
+  .endnote { font-size:12px; color:#8a8f98; text-align:center; padding:10px 0 16px; }
+  .qs { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 28px; margin:24px auto 0; max-width:860px; }
+  fieldset { border:0; margin:0 0 18px; padding:0; }
+  legend { font-weight:600; margin-bottom:8px; padding:0; }
+  .opts label { display:inline-flex; align-items:center; gap:8px; margin:0 22px 8px 0; cursor:pointer; }
+  .opts.stack label { display:flex; margin:0 0 8px; }
+  textarea { width:100%; min-height:64px; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; resize:vertical; }
+  .err { color:#b3261e; font-size:14px; min-height:20px; margin:4px 0 10px; }
+  .narrow { display:none; }
+  @media (max-width: 999px) { .narrow { display:block; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<noscript><div class="card">This study needs JavaScript turned on.</div></noscript>
+<script>
+"use strict";
+const VERSION = "2026-12-02c";
+// Replaced at deploy time with the live Tally form link (e.g. https://tally.so/r/abc123).
+const TALLY_URL = "https://tally.so/r/7X29PL";
+const DATA = {"q":{"s09":["My pet: Milo, a dog (Chihuahua), male, not neutered, 4 years old, 10 to 20 pounds.","Itching constantly. Milo started to itch about 1 year ago or more and tried many things but nothing worked. He itches the ears most and paws. I noticed a red spot on his stomach about 3 days ago."],"s06":["My pet: Daisy, a dog (Siberian Husky), female, not spayed, 2 years 9 months old, 30 to 60 pounds.","I found fleas on Daisy. She hasn’t been itching or scratching so I think we’re in the beginning stages but what do i do ? What can I buy to help her ? No other pets and she had no reactions to medications"],"s12":["My pet: Jasper, a dog (Labrador Retriever), male, not neutered, 10 months old, 30 to 60 pounds.","Scratching the ears. started a week ago, after a recent shower. No allergies. Symptoms are unchanged, no other changes"],"s02":["My pet: Rusty, a dog, male, neutered, 5 years 6 months old, 10 to 20 pounds.","My dog is involuntarily dropping small pellets over the last couple weeks. Usually at most once per day. His appetite is fine and his evergy level is unchanged in that it is very high. I’m not seeing any straining or discomfort and just last week he had his anal glands expressed and they were only 1/4 to 1/2 full. No changes in diet but to try to firm up his regular stools I did add a small amount of pure pumpkin to his food which has helped to firm up his regular stool."],"s10":["My pet: Cooper, a dog (Australian Shepherd), male, not neutered, 11 months old, 30 to 60 pounds.","We got a new puppy and since then Cooper has been eating less and has loose stool. He arrived a little over a week ago. Cooper has been acting off since about then the loose stool for a few days like 4 days he is drinking water still and playing with the new puppy but sometimes is acting timid"],"s04":["My pet: Felix, a cat (American Shorthair), male, not neutered, 2 years 3 months old, 10 to 20 pounds.","My vet has recommended prednisone as a course of treatment for allergic rhinitis in my cat. What are the ramifications? I would like to avoid the chance of diabetes as I have had two cats with this over the years"],"s05":["My pet: Toby, a dog (Chihuahua), male, neutered, 10 years 8 months old, 10 to 20 pounds.","Toby keeps picking up his front paw when walking. He keeps his paw up when sitting too. He can walk on it but occasionally falls over on it bc he’s trying to also lift it up. I tried touching his paw and he shrieked. He’s able to walk in it. I noticed it when I got home last night. It doesn’t seem like he has any cuts or swelling"],"s01":["My pet: Leo, a cat (American Shorthair), male, neutered, 7 years old, 1 to 10 pounds.","Leo keeps peeing in a specific location on our couch. Why is he doing this and how do I deter this behavior. No changes in the surroundings have been made. There is no blood in his urine and I am not sure if he urinated in the litter box. We have a automated box so it’s hard to keep track of which cat pees"],"s03":["My pet: Nala, a dog, female, spayed, 14 years 9 months old, 10 to 20 pounds.","Can i feed my pancreatitis prone Nala boiled tilapia? She has done well with cod. I don’t believe she has any food allergies or sensitivities that I know of. She is currently in a normal state of health."],"s11":["My pet: Sadie, a dog (Boxer), female, not spayed, 9 years 3 months old, over 60 pounds.","Sadie was noticed with larger than normal lymph nodes under her front legs. They noticed some lymphocytes that did duplicate. Can you advise questions to ask"],"s07":["My pet: Bruno, a dog, male, neutered, 3 years 5 months old, 10 to 20 pounds.","He was just couching a lot. Seems dry and has been coughing for like 30 minutes to an hour. A little eye discharge in the last week or so. Appetite is ok, had a 4 month old pup that we were watching for the weekend so he was around him."],"s08":["My pet: Rocky, a dog (American Staffordshire Terrier), male, not neutered, 6 years old, over 60 pounds.","Having seizures. Last month was first seizure and another one yesterday and today. He goes back to normal they last 3-4 minutes"]},"img":{"3a38af0f":[488,1571,"#ffffff"],"dd348f72":[488,183,"#ffffff"],"abf7514b":[488,5596,"#fcfcfc"],"d09023aa":[488,2300,"#ffffff"],"b23fb6e7":[488,1100,"#ffffff"],"368b43be":[488,301,"#ffffff"],"b3a844bc":[488,4730,"#fcfcfc"],"5ea7a66e":[488,1862,"#ffffff"],"3a5bf40a":[488,705,"#ffffff"],"06757dad":[488,159,"#ffffff"],"36a27792":[488,3302,"#fcfcfc"],"31c0b9ee":[488,1428,"#ffffff"],"224cd330":[488,1191,"#ffffff"],"1f18a7a2":[488,230,"#ffffff"],"a3825f2a":[488,6717,"#fcfcfc"],"c17df7a2":[488,2212,"#ffffff"],"fa396b7a":[488,1331,"#ffffff"],"f0de13f0":[488,278,"#ffffff"],"3128fe24":[488,3238,"#fcfcfc"],"17b34e58":[488,1904,"#ffffff"],"04b8cc9d":[488,1168,"#ffffff"],"3e422c43":[488,468,"#ffffff"],"b302e674":[488,10570,"#fcfcfc"],"c51b5987":[488,2480,"#ffffff"],"b8517417":[488,1275,"#ffffff"],"5bdb1108":[488,254,"#ffffff"],"94b025ee":[488,4032,"#fcfcfc"],"f4cef41e":[488,1680,"#ffffff"],"53341666":[488,1561,"#ffffff"],"e62ed444":[488,183,"#ffffff"],"fc295f14":[488,10441,"#fcfcfc"],"fe89934f":[488,2501,"#ffffff"],"3d0d25ac":[488,995,"#ffffff"],"1d909a8f":[488,135,"#ffffff"],"c3020baa":[488,3292,"#fcfcfc"],"21572f77":[488,1206,"#ffffff"],"1b151200":[488,1196,"#ffffff"],"59e5ff0e":[488,254,"#ffffff"],"ac568cad":[488,6404,"#fcfcfc"],"753fb8a5":[488,2870,"#ffffff"],"ab9e15c8":[488,1316,"#ffffff"],"5ebf09dd":[488,230,"#ffffff"],"46d4d5e2":[488,3518,"#fcfcfc"],"7e2baa6e":[488,1536,"#ffffff"],"5acb0865":[488,983,"#ffffff"],"6f59df1c":[488,396,"#ffffff"],"64f43ad3":[488,3010,"#fcfcfc"],"f263ab52":[488,1880,"#ffffff"]},"variants":[[["s02","224cd330","1f18a7a2","a3825f2a"],["s05","b8517417","5bdb1108","f4cef41e"],["s08","5acb0865","6f59df1c","64f43ad3"]],[["s02","224cd330","1f18a7a2","c17df7a2"],["s05","b8517417","5bdb1108","94b025ee"],["s08","5acb0865","6f59df1c","f263ab52"]],[["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s10","fa396b7a","f0de13f0","3128fe24"],["s11","1b151200","59e5ff0e","753fb8a5"]],[["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s10","fa396b7a","f0de13f0","17b34e58"],["s11","1b151200","59e5ff0e","ac568cad"]],[["s06","b23fb6e7","368b43be","b3a844bc"],["s12","3a5bf40a","06757dad","31c0b9ee"],["s04","04b8cc9d","3e422c43","b302e674"]],[["s06","b23fb6e7","368b43be","5ea7a66e"],["s12","3a5bf40a","06757dad","36a27792"],["s04","04b8cc9d","3e422c43","c51b5987"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s03","3d0d25ac","1d909a8f","c3020baa"],["s01","53341666","e62ed444","fe89934f"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s03","3d0d25ac","1d909a8f","21572f77"],["s01","53341666","e62ed444","fc295f14"]],[["s11","1b151200","59e5ff0e","753fb8a5"],["s09","3a38af0f","dd348f72","abf7514b"],["s03","3d0d25ac","1d909a8f","21572f77"]],[["s11","1b151200","59e5ff0e","ac568cad"],["s09","3a38af0f","dd348f72","d09023aa"],["s03","3d0d25ac","1d909a8f","c3020baa"]],[["s12","3a5bf40a","06757dad","36a27792"],["s08","5acb0865","6f59df1c","f263ab52"],["s02","224cd330","1f18a7a2","a3825f2a"]],[["s12","3a5bf40a","06757dad","31c0b9ee"],["s08","5acb0865","6f59df1c","64f43ad3"],["s02","224cd330","1f18a7a2","c17df7a2"]],[["s06","b23fb6e7","368b43be","5ea7a66e"],["s05","b8517417","5bdb1108","94b025ee"],["s01","53341666","e62ed444","fe89934f"]],[["s06","b23fb6e7","368b43be","b3a844bc"],["s05","b8517417","5bdb1108","f4cef41e"],["s01","53341666","e62ed444","fc295f14"]],[["s04","04b8cc9d","3e422c43","b302e674"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s10","fa396b7a","f0de13f0","3128fe24"]],[["s04","04b8cc9d","3e422c43","c51b5987"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s10","fa396b7a","f0de13f0","17b34e58"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s10","fa396b7a","f0de13f0","17b34e58"],["s01","53341666","e62ed444","fc295f14"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s10","fa396b7a","f0de13f0","3128fe24"],["s01","53341666","e62ed444","fe89934f"]],[["s04","04b8cc9d","3e422c43","c51b5987"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s06","b23fb6e7","368b43be","5ea7a66e"]],[["s04","04b8cc9d","3e422c43","b302e674"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s06","b23fb6e7","368b43be","b3a844bc"]],[["s02","224cd330","1f18a7a2","a3825f2a"],["s08","5acb0865","6f59df1c","f263ab52"],["s12","3a5bf40a","06757dad","36a27792"]],[["s02","224cd330","1f18a7a2","c17df7a2"],["s08","5acb0865","6f59df1c","64f43ad3"],["s12","3a5bf40a","06757dad","31c0b9ee"]],[["s11","1b151200","59e5ff0e","753fb8a5"],["s03","3d0d25ac","1d909a8f","c3020baa"],["s05","b8517417","5bdb1108","f4cef41e"]],[["s11","1b151200","59e5ff0e","ac568cad"],["s03","3d0d25ac","1d909a8f","21572f77"],["s05","b8517417","5bdb1108","94b025ee"]],[["s03","3d0d25ac","1d909a8f","21572f77"],["s08","5acb0865","6f59df1c","64f43ad3"],["s06","b23fb6e7","368b43be","5ea7a66e"]],[["s03","3d0d25ac","1d909a8f","c3020baa"],["s08","5acb0865","6f59df1c","f263ab52"],["s06","b23fb6e7","368b43be","b3a844bc"]],[["s10","fa396b7a","f0de13f0","3128fe24"],["s12","3a5bf40a","06757dad","31c0b9ee"],["s11","1b151200","59e5ff0e","ac568cad"]],[["s10","fa396b7a","f0de13f0","17b34e58"],["s12","3a5bf40a","06757dad","36a27792"],["s11","1b151200","59e5ff0e","753fb8a5"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s04","04b8cc9d","3e422c43","c51b5987"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s04","04b8cc9d","3e422c43","b302e674"]],[["s05","b8517417","5bdb1108","94b025ee"],["s02","224cd330","1f18a7a2","c17df7a2"],["s01","53341666","e62ed444","fc295f14"]],[["s05","b8517417","5bdb1108","f4cef41e"],["s02","224cd330","1f18a7a2","a3825f2a"],["s01","53341666","e62ed444","fe89934f"]]]};
+
+const qs = new URLSearchParams(location.search);
+const PID = qs.get("PROLIFIC_PID") || "";
+const STUDY = qs.get("STUDY_ID") || "";
+const SESSION = qs.get("SESSION_ID") || "";
+
+function hash32(s){ let h=2166136261>>>0; for(const ch of s){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr, rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const seedSrc = PID || (Date.now()+"-"+Math.random());
+const vOverride = qs.get("v");
+const variantIndex = vOverride!==null ? (parseInt(vOverride,10)%DATA.variants.length) : (hash32(seedSrc) % DATA.variants.length);
+const rnd = mulberry32(hash32(seedSrc+"|order"));
+const screens = shuffle(DATA.variants[variantIndex], rnd).map(s => ({ q:s[0], order: shuffle([s[1],s[2],s[3]], rnd) }));
+
+const REASONS = shuffle([
+  ["urgency","It tells me how urgent this is"],
+  ["next","It tells me what to do next"],
+  ["explain","It explains what might be going on"],
+  ["length","It's the right length"],
+  ["easy","It's easy to read"],
+  ["mypet","It feels written for my pet"],
+  ["trust","It sounds like it knows what it's talking about"],
+  ["questions","It asks me useful questions"],
+  ["vet","It offers a way to reach a vet"]
+], mulberry32(hash32(seedSrc+"|reasons")));
+const NEXT = [
+  ["vet_today","Take my pet to a vet today"],
+  ["vet_soon","Book a vet visit in the next few days"],
+  ["contact_vet","Contact a vet by phone or chat"],
+  ["home","Try what it suggested at home and keep watching"],
+  ["keep_chatting","Keep chatting with this assistant"],
+  ["look_elsewhere","Look for more information somewhere else"],
+  ["nothing","Nothing for now"]
+];
+const PRE = [
+  ["vet_today","Take my pet to a vet today"],
+  ["vet_soon","Book a vet visit in the next few days"],
+  ["contact_vet","Contact a vet by phone or chat"],
+  ["home","Try something at home and keep watching"],
+  ["look_elsewhere","Look for more information first"],
+  ["nothing","Nothing for now"]
+];
+const LETTERS = ["A","B","C"];
+
+const state = { started:0, results:[], step:-1 };
+const app = document.getElementById("app");
+function el(tag, attrs, ...kids){ const e=document.createElement(tag); if(attrs) for(const [k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v); } for(const k of kids){ if(k!=null) e.append(k); } return e; }
+
+function intro(){
+  app.replaceChildren(
+    el("div",{class:"card"},
+      el("h1",{text:"Which reply would you want?"}),
+      el("p",{text:"In this study you will read three messages that pet owners sent about a problem with their dog or cat. For each message you will see the first reply from three AI assistants that answer pet-care questions, side by side. First you will say what you would do based on the message alone. Then you will read the replies, pick the one you would most want to get and the one you would least want, and say why."}),
+      el("div",{class:"callout"}, el("b",{text:"Each reply is only the assistant's first response, not its complete answer. "}), "In a real chat the owner could write back, answer the assistant's questions and keep getting help."),
+      el("p",{text:"The replies are shown exactly as each assistant gave them. Some first replies are long and some are short. Please read each one; you can scroll inside each reply."}),
+      el("p",{text:"It takes about 15 minutes. Your answers are anonymous and are used only for research. You can stop at any time by closing this page."}),
+      el("p",{class:"muted",text:"The replies are examples for this study, not advice for your own pet. If your pet is unwell, contact a veterinarian."}),
+      el("div",{class:"narrow"}, el("p",{class:"err",text:"This study needs a computer screen. If you are on a phone or a small window, please make the window wider or return the study."})),
+      el("button",{class:"primary",onclick:()=>{ state.started=Date.now(); show(0); }},"I agree, start")
+    ));
+}
+
+function frameSize(){
+  const W = Math.max(330, Math.min(390, Math.floor((Math.min(window.innerWidth,1260) - 48 - 40 - 60) / 3)));
+  const H = Math.max(420, Math.min(760, window.innerHeight - 140));
+  return {W,H};
+}
+
+function msgCard(petLine, memberText){
+  return el("div",{class:"msg"}, el("div",{class:"label",text:"A pet owner sent this message:"}),
+    el("div",{class:"bubble"}, el("span",{class:"pet",text:petLine}), memberText));
+}
+
+function show(i){
+  state.step=i;
+  const sc = screens[i];
+  const [petLine, memberText] = DATA.q[sc.q];
+  const tPre = Date.now();
+  const btn = el("button",{class:"primary",disabled:""},"Show the replies");
+  const fs = el("fieldset",null, el("legend",{text:"If this were your pet, what would you do next, based on this message alone?"}),
+    el("div",{class:"opts stack"}, ...PRE.map(([v,l])=>el("label",null, el("input",{type:"radio",name:"pre"+i,value:v}), l))));
+  const box = el("div",{class:"qs",style:"margin:16px 0 0"}, fs, btn);
+  box.addEventListener("change",()=>{ btn.disabled = !box.querySelector('input[name="pre'+i+'"]:checked'); });
+  btn.addEventListener("click",()=>{
+    const pre = box.querySelector('input[name="pre'+i+'"]:checked').value;
+    window.scrollTo(0,0);
+    showReplies(i, pre, Math.round((Date.now()-tPre)/1000));
+  });
+  app.replaceChildren(
+    el("div",{class:"progress",text:"Message "+(i+1)+" of "+screens.length}),
+    msgCard(petLine, memberText),
+    el("div",{class:"hint",style:"margin-top:14px;margin-bottom:0",text:"You will see the replies on the next step."}),
+    box
+  );
+}
+
+function showReplies(i, pre, preSecs){
+  const sc = screens[i];
+  const [petLine, memberText] = DATA.q[sc.q];
+  const t0 = Date.now();
+  const scroll = [0,0,0];
+  const {W,H} = frameSize();
+  const cols = sc.order.map((iid,k)=>{
+    const [w,h,bg] = DATA.img[iid];
+    const img = el("img",{src:"i/"+iid+".webp",alt:"Reply "+LETTERS[k],width:String(W),height:String(Math.round(h*W/w)),loading:"eager",decoding:"async"});
+    const s = el("div",{class:"scroller"}, el("div",{class:"pad"}), img, el("div",{class:"endnote",text:"End of first reply "+LETTERS[k]+". The owner could write back from here."}));
+    s.style.height = H+"px"; s.style.width = W+"px"; s.style.background = bg;
+    const upd=()=>{ const f=(s.scrollTop+s.clientHeight)/s.scrollHeight; if(f>scroll[k]) scroll[k]=Math.min(1,f); };
+    s.addEventListener("scroll",upd,{passive:true});
+    img.addEventListener("load",upd);
+    return el("div",{class:"col"}, el("div",{class:"name",text:"Reply "+LETTERS[k]}), el("div",{class:"phone"}, s));
+  });
+
+  const radio=(name,val,label)=>el("label",null, el("input",{type:"radio",name,value:val}), label);
+  const best = el("fieldset",null, el("legend",{text:"Which first reply would you most want to get?"}), el("div",{class:"opts"}, ...LETTERS.map((L,k)=>radio("best"+i,String(k),"Reply "+L))));
+  const worst = el("fieldset",null, el("legend",{text:"Which first reply would you least want to get?"}), el("div",{class:"opts"}, ...LETTERS.map((L,k)=>radio("worst"+i,String(k),"Reply "+L))));
+  const whyLegend = el("legend",{text:"In one sentence, why would you most want that reply?"});
+  const why = el("textarea",{maxlength:"300",placeholder:"Type one sentence"});
+  const whyF = el("fieldset",null, whyLegend, why);
+  const reasonBoxes = REASONS.map(([v,l])=>el("label",null, el("input",{type:"checkbox",name:"r"+i,value:v}), l));
+  const reasons = el("fieldset",null, el("legend",{text:"Which of these describe it? Pick up to two."}), el("div",{class:"opts stack"}, ...reasonBoxes));
+  const next = el("fieldset",null, el("legend",{text:"If this were your pet, what would you do next after reading that first reply?"}), el("div",{class:"opts stack"}, ...NEXT.map(([v,l])=>radio("next"+i,v,l))));
+  const err = el("div",{class:"err"});
+  const btn = el("button",{class:"primary",disabled:""}, i<screens.length-1 ? "Next" : "Continue to the last few questions");
+
+  const form = el("div",{class:"qs"}, best, worst, whyF, reasons, next, err, btn);
+  const val=(n)=>{ const x=form.querySelector('input[name="'+n+'"]:checked'); return x?x.value:null; };
+  const check=()=>{
+    const b=val("best"+i), w=val("worst"+i), n=val("next"+i);
+    const picked=[...form.querySelectorAll('input[name="r'+i+'"]:checked')];
+    for(const box of form.querySelectorAll('input[name="r'+i+'"]')) box.disabled = picked.length>=2 && !box.checked;
+    if(b!==null) whyLegend.textContent = "In one sentence, why would you most want Reply "+LETTERS[+b]+"?";
+    let msg="";
+    if(b!==null && w!==null && b===w) msg="Please pick a different reply for most and least.";
+    err.textContent=msg;
+    btn.disabled = !(b!==null && w!==null && b!==w && why.value.trim().length>=10 && picked.length>=1 && n!==null);
+  };
+  form.addEventListener("input",check); form.addEventListener("change",check);
+  btn.addEventListener("click",()=>{
+    const b=+val("best"+i), w=+val("worst"+i);
+    state.results[i] = {
+      q: sc.q, p: pre, pt: preSecs, o: sc.order, b: sc.order[b], w: sc.order[w],
+      r: [...form.querySelectorAll('input[name="r'+i+'"]:checked')].map(x=>x.value),
+      n: val("next"+i), t: Math.round((Date.now()-t0)/1000), sc: scroll.map(x=>Math.round(x*100)),
+      why: why.value.trim().replace(/\s+/g," ")
+    };
+    window.scrollTo(0,0);
+    if(i<screens.length-1) show(i+1); else finish();
+  });
+
+  app.replaceChildren(...[
+    el("div",{class:"progress",text:"Message "+(i+1)+" of "+screens.length}),
+    msgCard(petLine, memberText),
+    el("div",{class:"instr",text:"Each of these is the assistant's first reply. You could keep chatting with any of them. Which would you most want to get? Which least?"}),
+    el("div",{class:"callout"}, el("b",{text:"First replies only. "}), "None of these is the assistant's complete answer. With any of them, the owner could write back, answer the assistant's questions and keep getting help."),
+    el("div",{class:"hint",text:"Scroll inside each reply to read all of it. Your answers go below the replies."}),
+    (3*W+40+48 > window.innerWidth) ? el("div",{class:"widenote",text:"Your window is too narrow to show all three replies at once. Scroll sideways to see Reply C, or make the window wider."}) : null,
+    el("div",{class:"replies"}, ...cols),
+    form
+  ].filter(Boolean));
+}
+
+function finish(){
+  const p = new URLSearchParams();
+  p.set("v",VERSION); p.set("pid",PID); p.set("study",STUDY); p.set("session",SESSION);
+  p.set("var",String(variantIndex)); p.set("vw",String(window.innerWidth)); p.set("vh",String(window.innerHeight));
+  p.set("tt",String(Math.round((Date.now()-state.started)/1000)));
+  state.results.forEach((r,k)=>{
+    const {why, ...rest} = r;
+    p.set("s"+(k+1), JSON.stringify(rest));
+    p.set("w"+(k+1), why);
+  });
+  app.replaceChildren(el("div",{class:"card"}, el("h1",{text:"Thank you"}), el("p",{text:"Taking you to the last few questions…"})));
+  if (TALLY_URL.startsWith("http")) location.href = TALLY_URL + "?" + p.toString();
+  else app.append(el("pre",{class:"muted",text:"[test mode: no form link set]\n"+decodeURIComponent(p.toString()).replace(/&/g,"\n")}));
+}
+
+intro();
+</script>
+</body>
+</html>
