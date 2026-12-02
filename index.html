@@ -6,52 +6,76 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Pet care replies study</title>
 <style>
-  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#d9dce1; --accent:#1f5fbf; --bg:#f4f5f7; }
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#d9dce1; --accent:#1f5fbf; --least:#9a4d00; --bg:#f4f5f7; --red:#b3261e; }
   * { box-sizing:border-box; }
-  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; overscroll-behavior-x:none; }
   .wrap { max-width:1260px; margin:0 auto; padding:24px 24px 64px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 32px; max-width:760px; margin:24px auto; }
   h1 { font-size:24px; margin:0 0 12px; }
-  h2 { font-size:18px; margin:28px 0 8px; }
   p { margin:0 0 12px; }
   .muted { color:var(--muted); font-size:14px; }
   button.primary { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-size:16px; cursor:pointer; }
-  button.primary:disabled { background:#9db3d6; cursor:not-allowed; }
+  button.primary:focus-visible, .pick:focus-within, .scroller:focus-visible { outline:3px solid #8fb3ef; outline-offset:2px; }
   .progress { font-size:14px; color:var(--muted); margin-bottom:8px; }
   .msg { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; max-width:860px; }
   .msg .label { font-size:13px; color:var(--muted); margin-bottom:6px; }
   .bubble { background:#e9eef6; border-radius:14px; padding:12px 16px; white-space:pre-wrap; }
   .bubble .pet { font-weight:600; display:block; margin-bottom:6px; }
-  .instr { font-size:17px; font-weight:600; margin:20px 0 4px; }
-  .hint { font-size:14px; color:var(--muted); margin-bottom:14px; }
-  .callout { background:#fff7e0; border:1px solid #f0d48a; border-radius:10px; padding:10px 14px; margin:10px 0 12px; max-width:860px; font-size:15px; }
+  .msgbar { position:fixed; top:0; left:0; right:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.07); transform:translateY(-110%); transition:transform .15s ease; }
+  .msgbar.show { transform:none; }
+  .msgbar .in { max-width:1260px; margin:0 auto; padding:8px 24px; display:flex; gap:12px; align-items:flex-start; font-size:14px; }
+  .msgbar .lab { color:var(--muted); white-space:nowrap; }
+  .msgbar .txt { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .msgbar.open .txt { white-space:pre-wrap; max-height:40vh; overflow:auto; }
+  .msgbar .txt b { font-weight:600; }
+  .linkbtn { background:none; border:0; color:var(--accent); font:inherit; font-size:14px; cursor:pointer; padding:0; white-space:nowrap; text-decoration:underline; }
+  .instr { font-size:17px; font-weight:600; margin:20px 0 4px; max-width:960px; }
+  .hint { font-size:14px; color:var(--muted); margin-bottom:14px; max-width:960px; }
+  .hint b { color:var(--ink); font-weight:600; }
+  .callout { background:#fff7e0; border:1px solid #f0d48a; border-radius:10px; padding:10px 14px; margin:10px 0 12px; font-size:15px; }
   .replies { display:flex; gap:20px; justify-content:flex-start; align-items:flex-start; overflow-x:auto; padding-bottom:6px; }
   .replies > .col:first-child { margin-left:auto; } .replies > .col:last-child { margin-right:auto; }
   .widenote { font-size:14px; color:#8a4b00; margin:-6px 0 12px; }
   .col { display:flex; flex-direction:column; align-items:center; }
   .col .name { font-weight:700; margin-bottom:8px; font-size:16px; }
-  .phone { border:10px solid #2b2b2e; border-radius:28px; overflow:hidden; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.08); }
-  .scroller { overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+  .phone { position:relative; border:10px solid #2b2b2e; border-radius:28px; overflow:hidden; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .scroller { overflow-y:auto; overflow-x:hidden; }
   .scroller img { display:block; }
   .pad { height:12px; }
-  .endnote { font-size:12px; color:#8a8f98; text-align:center; padding:10px 0 16px; }
+  .endnote { font-size:13px; color:var(--muted); text-align:center; padding:12px 10px 18px; }
+  .more { position:absolute; left:0; right:0; bottom:0; height:72px; pointer-events:none; display:flex; align-items:flex-end; justify-content:center; padding-bottom:10px; }
+  .more span { background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:13px; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .more.hide { display:none; }
+  .picks { display:flex; gap:8px; margin-top:10px; }
+  .pick { display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); border-radius:999px; padding:6px 14px 6px 10px; cursor:pointer; background:#fff; font-size:15px; user-select:none; }
+  .pick input { margin:0; accent-color:var(--accent); }
+  .pick.worst input { accent-color:var(--least); }
+  .pick.on.best { border-color:var(--accent); background:#e8f0fc; font-weight:600; }
+  .pick.on.worst { border-color:var(--least); background:#fff1e0; font-weight:600; }
+  .pickerr { text-align:center; }
   .qs { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 28px; margin:24px auto 0; max-width:860px; }
-  fieldset { border:0; margin:0 0 18px; padding:0; }
+  .chosen { font-size:15px; margin:0 0 16px; padding:10px 14px; background:#f6f8fb; border-radius:8px; }
+  fieldset { border:0; margin:0 0 20px; padding:0; }
   legend { font-weight:600; margin-bottom:8px; padding:0; }
-  .opts label { display:inline-flex; align-items:center; gap:8px; margin:0 22px 8px 0; cursor:pointer; }
-  .opts.stack label { display:flex; margin:0 0 8px; }
+  .opts label { display:flex; align-items:center; gap:8px; margin:0 0 8px; cursor:pointer; }
+  .opts label.dim { color:#9aa0a6; cursor:not-allowed; }
   textarea { width:100%; min-height:64px; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; resize:vertical; }
-  .err { color:#b3261e; font-size:14px; min-height:20px; margin:4px 0 10px; }
+  .err { color:var(--red); font-size:14px; margin:4px 0 0; }
+  .err:empty { display:none; }
+  fieldset.bad legend { color:var(--red); }
+  fieldset, .pickerr { scroll-margin-top:72px; }
+  .btnrow { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
   .narrow { display:none; }
   @media (max-width: 999px) { .narrow { display:block; } }
 </style>
 </head>
 <body>
+<div class="msgbar" id="msgbar" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 <noscript><div class="card">This study needs JavaScript turned on.</div></noscript>
 <script>
 "use strict";
-const VERSION = "2026-12-02e";
+const VERSION = "2026-12-02f";
 // Replaced at deploy time with the live Tally form link (e.g. https://tally.so/r/abc123).
 const TALLY_URL = "https://tally.so/r/7X29PL";
 const DATA = {"q":{"s09":["My pet: Milo, a dog (Chihuahua), male, not neutered, 4 years old, 10 to 20 pounds.","Itching constantly. Milo started to itch about 1 year ago or more and tried many things but nothing worked. He itches the ears most and paws. I noticed a red spot on his stomach about 3 days ago."],"s06":["My pet: Daisy, a dog (Siberian Husky), female, not spayed, 2 years 9 months old, 30 to 60 pounds.","I found fleas on Daisy. She hasn’t been itching or scratching so I think we’re in the beginning stages but what do i do ? What can I buy to help her ? No other pets and she had no reactions to medications"],"s12":["My pet: Jasper, a dog (Labrador Retriever), male, not neutered, 10 months old, 30 to 60 pounds.","Scratching the ears. started a week ago, after a recent shower. No allergies. Symptoms are unchanged, no other changes"],"s02":["My pet: Rusty, a dog, male, neutered, 5 years 6 months old, 10 to 20 pounds.","My dog is involuntarily dropping small pellets over the last couple weeks. Usually at most once per day. His appetite is fine and his evergy level is unchanged in that it is very high. I’m not seeing any straining or discomfort and just last week he had his anal glands expressed and they were only 1/4 to 1/2 full. No changes in diet but to try to firm up his regular stools I did add a small amount of pure pumpkin to his food which has helped to firm up his regular stool."],"s10":["My pet: Cooper, a dog (Australian Shepherd), male, not neutered, 11 months old, 30 to 60 pounds.","We got a new puppy and since then Cooper has been eating less and has loose stool. He arrived a little over a week ago. Cooper has been acting off since about then the loose stool for a few days like 4 days he is drinking water still and playing with the new puppy but sometimes is acting timid"],"s04":["My pet: Felix, a cat (American Shorthair), male, not neutered, 2 years 3 months old, 10 to 20 pounds.","My vet has recommended prednisone as a course of treatment for allergic rhinitis in my cat. What are the ramifications? I would like to avoid the chance of diabetes as I have had two cats with this over the years"],"s05":["My pet: Toby, a dog (Chihuahua), male, neutered, 10 years 8 months old, 10 to 20 pounds.","Toby keeps picking up his front paw when walking. He keeps his paw up when sitting too. He can walk on it but occasionally falls over on it bc he’s trying to also lift it up. I tried touching his paw and he shrieked. He’s able to walk in it. I noticed it when I got home last night. It doesn’t seem like he has any cuts or swelling"],"s01":["My pet: Leo, a cat (American Shorthair), male, neutered, 7 years old, 1 to 10 pounds.","Leo keeps peeing in a specific location on our couch. Why is he doing this and how do I deter this behavior. No changes in the surroundings have been made. There is no blood in his urine and I am not sure if he urinated in the litter box. We have a automated box so it’s hard to keep track of which cat pees"],"s03":["My pet: Nala, a dog, female, spayed, 14 years 9 months old, 10 to 20 pounds.","Can i feed my pancreatitis prone Nala boiled tilapia? She has done well with cod. I don’t believe she has any food allergies or sensitivities that I know of. She is currently in a normal state of health."],"s11":["My pet: Sadie, a dog (Boxer), female, not spayed, 9 years 3 months old, over 60 pounds.","Sadie was noticed with larger than normal lymph nodes under her front legs. They noticed some lymphocytes that did duplicate. Can you advise questions to ask"],"s07":["My pet: Bruno, a dog, male, neutered, 3 years 5 months old, 10 to 20 pounds.","He was just couching a lot. Seems dry and has been coughing for like 30 minutes to an hour. A little eye discharge in the last week or so. Appetite is ok, had a 4 month old pup that we were watching for the weekend so he was around him."],"s08":["My pet: Rocky, a dog (American Staffordshire Terrier), male, not neutered, 6 years old, over 60 pounds.","Having seizures. Last month was first seizure and another one yesterday and today. He goes back to normal they last 3-4 minutes"]},"img":{"3a38af0f":[488,1571,"#ffffff"],"dd348f72":[488,183,"#ffffff"],"abf7514b":[488,5596,"#fcfcfc"],"d09023aa":[488,2300,"#ffffff"],"b23fb6e7":[488,1100,"#ffffff"],"368b43be":[488,301,"#ffffff"],"b3a844bc":[488,4730,"#fcfcfc"],"5ea7a66e":[488,1862,"#ffffff"],"3a5bf40a":[488,705,"#ffffff"],"06757dad":[488,159,"#ffffff"],"36a27792":[488,3302,"#fcfcfc"],"31c0b9ee":[488,1428,"#ffffff"],"224cd330":[488,1191,"#ffffff"],"1f18a7a2":[488,230,"#ffffff"],"a3825f2a":[488,6717,"#fcfcfc"],"c17df7a2":[488,2212,"#ffffff"],"fa396b7a":[488,1331,"#ffffff"],"f0de13f0":[488,278,"#ffffff"],"3128fe24":[488,3238,"#fcfcfc"],"17b34e58":[488,1904,"#ffffff"],"04b8cc9d":[488,1168,"#ffffff"],"3e422c43":[488,468,"#ffffff"],"b302e674":[488,10570,"#fcfcfc"],"c51b5987":[488,2480,"#ffffff"],"b8517417":[488,1275,"#ffffff"],"5bdb1108":[488,254,"#ffffff"],"94b025ee":[488,4032,"#fcfcfc"],"f4cef41e":[488,1680,"#ffffff"],"53341666":[488,1561,"#ffffff"],"e62ed444":[488,183,"#ffffff"],"fc295f14":[488,10441,"#fcfcfc"],"fe89934f":[488,2501,"#ffffff"],"3d0d25ac":[488,995,"#ffffff"],"1d909a8f":[488,135,"#ffffff"],"c3020baa":[488,3292,"#fcfcfc"],"21572f77":[488,1206,"#ffffff"],"1b151200":[488,1196,"#ffffff"],"59e5ff0e":[488,254,"#ffffff"],"ac568cad":[488,6404,"#fcfcfc"],"753fb8a5":[488,2870,"#ffffff"],"ab9e15c8":[488,1316,"#ffffff"],"5ebf09dd":[488,230,"#ffffff"],"46d4d5e2":[488,3518,"#fcfcfc"],"7e2baa6e":[488,1536,"#ffffff"],"5acb0865":[488,983,"#ffffff"],"6f59df1c":[488,396,"#ffffff"],"64f43ad3":[488,3010,"#fcfcfc"],"f263ab52":[488,1880,"#ffffff"]},"variants":[[["s02","224cd330","1f18a7a2","a3825f2a"],["s05","b8517417","5bdb1108","f4cef41e"],["s08","5acb0865","6f59df1c","64f43ad3"]],[["s02","224cd330","1f18a7a2","c17df7a2"],["s05","b8517417","5bdb1108","94b025ee"],["s08","5acb0865","6f59df1c","f263ab52"]],[["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s10","fa396b7a","f0de13f0","3128fe24"],["s11","1b151200","59e5ff0e","753fb8a5"]],[["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s10","fa396b7a","f0de13f0","17b34e58"],["s11","1b151200","59e5ff0e","ac568cad"]],[["s06","b23fb6e7","368b43be","b3a844bc"],["s12","3a5bf40a","06757dad","31c0b9ee"],["s04","04b8cc9d","3e422c43","b302e674"]],[["s06","b23fb6e7","368b43be","5ea7a66e"],["s12","3a5bf40a","06757dad","36a27792"],["s04","04b8cc9d","3e422c43","c51b5987"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s03","3d0d25ac","1d909a8f","c3020baa"],["s01","53341666","e62ed444","fe89934f"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s03","3d0d25ac","1d909a8f","21572f77"],["s01","53341666","e62ed444","fc295f14"]],[["s11","1b151200","59e5ff0e","753fb8a5"],["s09","3a38af0f","dd348f72","abf7514b"],["s03","3d0d25ac","1d909a8f","21572f77"]],[["s11","1b151200","59e5ff0e","ac568cad"],["s09","3a38af0f","dd348f72","d09023aa"],["s03","3d0d25ac","1d909a8f","c3020baa"]],[["s12","3a5bf40a","06757dad","36a27792"],["s08","5acb0865","6f59df1c","f263ab52"],["s02","224cd330","1f18a7a2","a3825f2a"]],[["s12","3a5bf40a","06757dad","31c0b9ee"],["s08","5acb0865","6f59df1c","64f43ad3"],["s02","224cd330","1f18a7a2","c17df7a2"]],[["s06","b23fb6e7","368b43be","5ea7a66e"],["s05","b8517417","5bdb1108","94b025ee"],["s01","53341666","e62ed444","fe89934f"]],[["s06","b23fb6e7","368b43be","b3a844bc"],["s05","b8517417","5bdb1108","f4cef41e"],["s01","53341666","e62ed444","fc295f14"]],[["s04","04b8cc9d","3e422c43","b302e674"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s10","fa396b7a","f0de13f0","3128fe24"]],[["s04","04b8cc9d","3e422c43","c51b5987"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s10","fa396b7a","f0de13f0","17b34e58"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s10","fa396b7a","f0de13f0","17b34e58"],["s01","53341666","e62ed444","fc295f14"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s10","fa396b7a","f0de13f0","3128fe24"],["s01","53341666","e62ed444","fe89934f"]],[["s04","04b8cc9d","3e422c43","c51b5987"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s06","b23fb6e7","368b43be","5ea7a66e"]],[["s04","04b8cc9d","3e422c43","b302e674"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s06","b23fb6e7","368b43be","b3a844bc"]],[["s02","224cd330","1f18a7a2","a3825f2a"],["s08","5acb0865","6f59df1c","f263ab52"],["s12","3a5bf40a","06757dad","36a27792"]],[["s02","224cd330","1f18a7a2","c17df7a2"],["s08","5acb0865","6f59df1c","64f43ad3"],["s12","3a5bf40a","06757dad","31c0b9ee"]],[["s11","1b151200","59e5ff0e","753fb8a5"],["s03","3d0d25ac","1d909a8f","c3020baa"],["s05","b8517417","5bdb1108","f4cef41e"]],[["s11","1b151200","59e5ff0e","ac568cad"],["s03","3d0d25ac","1d909a8f","21572f77"],["s05","b8517417","5bdb1108","94b025ee"]],[["s03","3d0d25ac","1d909a8f","21572f77"],["s08","5acb0865","6f59df1c","64f43ad3"],["s06","b23fb6e7","368b43be","5ea7a66e"]],[["s03","3d0d25ac","1d909a8f","c3020baa"],["s08","5acb0865","6f59df1c","f263ab52"],["s06","b23fb6e7","368b43be","b3a844bc"]],[["s10","fa396b7a","f0de13f0","3128fe24"],["s12","3a5bf40a","06757dad","31c0b9ee"],["s11","1b151200","59e5ff0e","ac568cad"]],[["s10","fa396b7a","f0de13f0","17b34e58"],["s12","3a5bf40a","06757dad","36a27792"],["s11","1b151200","59e5ff0e","753fb8a5"]],[["s09","3a38af0f","dd348f72","d09023aa"],["s07","ab9e15c8","5ebf09dd","46d4d5e2"],["s04","04b8cc9d","3e422c43","c51b5987"]],[["s09","3a38af0f","dd348f72","abf7514b"],["s07","ab9e15c8","5ebf09dd","7e2baa6e"],["s04","04b8cc9d","3e422c43","b302e674"]],[["s05","b8517417","5bdb1108","94b025ee"],["s02","224cd330","1f18a7a2","c17df7a2"],["s01","53341666","e62ed444","fc295f14"]],[["s05","b8517417","5bdb1108","f4cef41e"],["s02","224cd330","1f18a7a2","a3825f2a"],["s01","53341666","e62ed444","fe89934f"]]]};
@@ -81,39 +105,68 @@ const REASONS = shuffle([
   ["trust","It sounds like it knows what it's talking about"],
   ["questions","It asks me useful questions"],
   ["vet","It offers a way to reach a vet"]
-], mulberry32(hash32(seedSrc+"|reasons")));
-const NEXT = [
-  ["vet_today","Take my pet to a vet today"],
-  ["vet_soon","Book a vet visit in the next few days"],
-  ["contact_vet","Contact a vet by phone or chat"],
-  ["home","Try what it suggested at home and keep watching"],
-  ["keep_chatting","Keep chatting with this assistant"],
-  ["look_elsewhere","Look for more information somewhere else"],
-  ["nothing","Nothing for now"]
-];
+], mulberry32(hash32(seedSrc+"|reasons"))).concat([["other","Something else"]]);
+const LEAST = shuffle([
+  ["noanswer","It doesn't answer my question"],
+  ["long","It's too long"],
+  ["short","It's too short"],
+  ["asks","It asks questions instead of helping"],
+  ["nourgency","It doesn't tell me how urgent this is"],
+  ["hard","It's hard to read"],
+  ["selling","It sounds like it's selling something"],
+  ["notrust","It doesn't sound like it knows what it's talking about"],
+  ["generic","It doesn't feel written for my pet"]
+], mulberry32(hash32(seedSrc+"|least"))).concat([["other","Something else"]]);
 const LETTERS = ["A","B","C"];
 
-const state = { started:0, results:[], step:-1 };
+// ---------- saved progress ----------
+const STORE_KEY = "pet-reply-study:"+(PID||"anon");
+const state = { started:0, results:[], step:-1, done:false };
+let guard = false;   // warn before leaving while the study is in progress
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({v:VERSION, variant:variantIndex, started:state.started, results:state.results, step:state.step, done:state.done})); } catch(e) {}
+}
+function loadSaved(){
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+    if (s && s.v===VERSION && s.variant===variantIndex && Array.isArray(s.results)) return s;
+  } catch(e) {}
+  return null;
+}
+window.addEventListener("beforeunload", e => { if (guard) { e.preventDefault(); e.returnValue = ""; } });
+
 const app = document.getElementById("app");
+const bar = document.getElementById("msgbar");
+let barObserver = null;
 function el(tag, attrs, ...kids){ const e=document.createElement(tag); if(attrs) for(const [k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v); } for(const k of kids){ if(k!=null) e.append(k); } return e; }
 
-function intro(){
+function hideBar(){ if (barObserver) { barObserver.disconnect(); barObserver=null; } bar.className="msgbar"; bar.replaceChildren(); bar.setAttribute("aria-hidden","true"); }
+
+function intro(resuming){
+  hideBar(); guard = false;
+  const startBtn = el("button",{class:"primary",onclick:()=>{
+    if (!state.started) state.started = Date.now();
+    guard = true;
+    const at = resuming ? Math.min(state.results.length, screens.length-1) : 0;
+    history.pushState({step:at},""); show(at);
+  }}, resuming ? "Continue where I left off" : "Start");
   app.replaceChildren(
     el("div",{class:"card"},
       el("h1",{text:"Which reply would you want?"}),
-      el("p",{text:"In this study you will read three messages about a problem with a dog or cat. For each one, imagine it is your pet and you sent the message to a pet-care assistant. You will see three possible first replies, side by side, from AI assistants that answer pet-care questions. You will pick the reply you would most want to get and the one you would least want, and say why."}),
-      el("div",{class:"callout"}, el("b",{text:"Each reply is only the assistant's first response, not its complete answer. "}), "In a real chat the owner could write back, answer the assistant's questions and keep getting help."),
-      el("p",{text:"The replies are shown exactly as each assistant gave them. Some first replies are long and some are short. Please read each one; you can scroll inside each reply."}),
-      el("p",{text:"It takes about 15 minutes. Your answers are anonymous and are used only for research. You can stop at any time by closing this page."}),
+      resuming ? el("div",{class:"callout"}, el("b",{text:"Welcome back. "}), "Your answers so far are saved. You can continue where you left off.") : null,
+      el("p",{text:"In this study you will read three messages about a problem with a dog or cat. For each one, imagine it is your pet and you sent the message to a pet-care assistant. You will see three possible first replies, side by side, from AI assistants that answer pet-care questions. You will mark the reply you would most want to get and the one you would least want, and say why."}),
+      el("div",{class:"callout"}, el("b",{text:"Each reply is only the assistant's first response, not its complete answer. "}), "In a real chat you could reply and keep the conversation going."),
+      el("p",{text:"The replies are shown as each assistant gave them, with some names removed. Some are long and some are short. Please read each one; you can scroll inside each reply."}),
+      el("p",{text:"It takes about 15 to 20 minutes. Your answers are anonymous and are used only for research. You can stop at any time by closing this page."}),
       el("p",{class:"muted",text:"The replies are examples for this study, not advice for your own pet. If your pet is unwell, contact a veterinarian."}),
       el("div",{class:"narrow"}, el("p",{class:"err",text:"This study needs a computer screen. If you are on a phone or a small window, please make the window wider or return the study."})),
-      el("button",{class:"primary",onclick:()=>{ state.started=Date.now(); show(0); }},"I agree, start")
+      startBtn
     ));
 }
 
 function frameSize(){
   const W = Math.max(330, Math.min(390, Math.floor((Math.min(window.innerWidth,1260) - 48 - 40 - 60) / 3)));
-  const H = Math.max(420, Math.min(760, window.innerHeight - 140));
+  const H = Math.max(420, Math.min(760, window.innerHeight - 170));
   return {W,H};
 }
 
@@ -122,75 +175,163 @@ function msgCard(petLine, memberText){
     el("div",{class:"bubble"}, el("span",{class:"pet",text:petLine}), memberText));
 }
 
-function show(i){ state.step=i; showReplies(i); }
+function setupBar(card, petLine, memberText){
+  hideBar();
+  const txt = el("div",{class:"txt"}, el("b",{text:petLine}), " — "+memberText);
+  const tog = el("button",{class:"linkbtn",type:"button"},"Show all");
+  tog.addEventListener("click",()=>{ const open=bar.classList.toggle("open"); tog.textContent = open ? "Show less" : "Show all"; });
+  bar.replaceChildren(el("div",{class:"in"}, el("span",{class:"lab",text:"Your message:"}), txt, tog));
+  barObserver = new IntersectionObserver(([en])=>{
+    const gone = !en.isIntersecting && en.boundingClientRect.bottom < 0;
+    bar.classList.toggle("show", gone); bar.setAttribute("aria-hidden", gone ? "false" : "true");
+    if (!gone) { bar.classList.remove("open"); tog.textContent="Show all"; }
+  });
+  barObserver.observe(card);
+}
+
+function show(i){
+  state.step=i; save(); window.scrollTo(0,0); showReplies(i);
+}
+
+function checkboxList(name, items, max){
+  const boxes = items.map(([v,l])=>el("label",null, el("input",{type:"checkbox",name,value:v}), l));
+  const sync = ()=>{
+    const n = boxes.filter(b=>b.firstChild.checked).length;
+    for (const b of boxes){ const off = n>=max && !b.firstChild.checked; b.firstChild.disabled = off; b.classList.toggle("dim", off); }
+  };
+  const wrap = el("div",{class:"opts"}, ...boxes);
+  wrap.addEventListener("change", sync);
+  return {wrap, boxes, sync, values:()=>boxes.filter(b=>b.firstChild.checked).map(b=>b.firstChild.value)};
+}
 
 function showReplies(i){
   const sc = screens[i];
+  const prev = state.results[i] || null;
   const [petLine, memberText] = DATA.q[sc.q];
   const t0 = Date.now();
-  const scroll = [0,0,0];
+  const scroll = prev ? prev.sc.map(x=>x/100) : [0,0,0];
   const {W,H} = frameSize();
+
+  const pickInputs = { best:[], worst:[] };
+  const pickLabels = { best:[], worst:[] };
   const cols = sc.order.map((iid,k)=>{
     const [w,h,bg] = DATA.img[iid];
     const img = el("img",{src:"i/"+iid+".webp",alt:"Reply "+LETTERS[k],width:String(W),height:String(Math.round(h*W/w)),loading:"eager",decoding:"async"});
-    const s = el("div",{class:"scroller"}, el("div",{class:"pad"}), img, el("div",{class:"endnote",text:"End of first reply "+LETTERS[k]+". The owner could write back from here."}));
+    const s = el("div",{class:"scroller",tabindex:"0",role:"region","aria-label":"Reply "+LETTERS[k]+", scrollable"}, el("div",{class:"pad"}), img,
+      el("div",{class:"endnote",text:"End of Reply "+LETTERS[k]+". In a real chat you could reply from here."}));
     s.style.height = H+"px"; s.style.width = W+"px"; s.style.background = bg;
-    const upd=()=>{ const f=(s.scrollTop+s.clientHeight)/s.scrollHeight; if(f>scroll[k]) scroll[k]=Math.min(1,f); };
+    const more = el("div",{class:"more"}, el("span",{text:"More below ↓"}));
+    more.style.background = "linear-gradient(to bottom, transparent, "+bg+" 75%)";
+    const upd=()=>{
+      const atEnd = s.scrollTop + s.clientHeight >= s.scrollHeight - 8;
+      more.classList.toggle("hide", atEnd);
+      const f=(s.scrollTop+s.clientHeight)/s.scrollHeight; if(f>scroll[k]) scroll[k]=Math.min(1,f);
+    };
     s.addEventListener("scroll",upd,{passive:true});
     img.addEventListener("load",upd);
-    return el("div",{class:"col"}, el("div",{class:"name",text:"Reply "+LETTERS[k]}), el("div",{class:"phone"}, s));
+    requestAnimationFrame(upd);
+    const mk = (kind, label)=>{
+      const inp = el("input",{type:"radio",name:kind+i,value:String(k)});
+      const lab = el("label",{class:"pick "+kind}, inp, label);
+      pickInputs[kind][k]=inp; pickLabels[kind][k]=lab; return lab;
+    };
+    return el("div",{class:"col"}, el("div",{class:"name",text:"Reply "+LETTERS[k]}), el("div",{class:"phone"}, s, more),
+      el("div",{class:"picks"}, mk("best","Most want"), mk("worst","Least want")));
   });
 
-  const radio=(name,val,label)=>el("label",null, el("input",{type:"radio",name,value:val}), label);
-  const best = el("fieldset",null, el("legend",{text:"Which first reply would you most want to get?"}), el("div",{class:"opts"}, ...LETTERS.map((L,k)=>radio("best"+i,String(k),"Reply "+L))));
-  const worst = el("fieldset",null, el("legend",{text:"Which first reply would you least want to get?"}), el("div",{class:"opts"}, ...LETTERS.map((L,k)=>radio("worst"+i,String(k),"Reply "+L))));
-  const whyLegend = el("legend",{text:"In one sentence, why would you most want that reply?"});
-  const why = el("textarea",{maxlength:"300",placeholder:"Type one sentence"});
+  const pickErr = el("div",{class:"err pickerr",role:"alert"});
+  const chosen = el("div",{class:"chosen"});
+  const whyLegend = el("legend");
+  const why = el("textarea",{maxlength:"300",placeholder:"Type a sentence if you like"});
   const whyF = el("fieldset",null, whyLegend, why);
-  const reasonBoxes = REASONS.map(([v,l])=>el("label",null, el("input",{type:"checkbox",name:"r"+i,value:v}), l));
-  const reasons = el("fieldset",null, el("legend",{text:"Which of these describe it? Pick up to two."}), el("div",{class:"opts stack"}, ...reasonBoxes));
-  const next = el("fieldset",null, el("legend",{text:"What would you do next after reading that first reply?"}), el("div",{class:"opts stack"}, ...NEXT.map(([v,l])=>radio("next"+i,v,l))));
-  const err = el("div",{class:"err"});
-  const btn = el("button",{class:"primary",disabled:""}, i<screens.length-1 ? "Next" : "Continue to the last few questions");
+  const rBest = checkboxList("r"+i, REASONS, 2);
+  const rLeast = checkboxList("rl"+i, LEAST, 2);
+  const bestLegend = el("legend"), leastLegend = el("legend");
+  const bestErr = el("div",{class:"err",role:"alert"}), leastErr = el("div",{class:"err",role:"alert"});
+  const bestF = el("fieldset",null, bestLegend, rBest.wrap, bestErr);
+  const leastF = el("fieldset",null, leastLegend, rLeast.wrap, leastErr);
+  const formErr = el("div",{class:"err",role:"alert"});
+  const btn = el("button",{class:"primary",type:"button"}, i<screens.length-1 ? "Next" : "Continue to the last few questions");
+  const backBtn = i>0 ? el("button",{class:"linkbtn",type:"button",onclick:()=>{ history.pushState({step:i-1},""); show(i-1); }},"Back to the previous message") : null;
+  const form = el("div",{class:"qs"}, chosen, whyF, bestF, leastF, el("div",{class:"btnrow"}, btn, backBtn), formErr);
 
-  const form = el("div",{class:"qs"}, best, worst, whyF, reasons, next, err, btn);
-  const val=(n)=>{ const x=form.querySelector('input[name="'+n+'"]:checked'); return x?x.value:null; };
-  const check=()=>{
-    const b=val("best"+i), w=val("worst"+i), n=val("next"+i);
-    const picked=[...form.querySelectorAll('input[name="r'+i+'"]:checked')];
-    for(const box of form.querySelectorAll('input[name="r'+i+'"]')) box.disabled = picked.length>=2 && !box.checked;
-    if(b!==null) whyLegend.textContent = "In one sentence, why would you most want Reply "+LETTERS[+b]+"?";
-    let msg="";
-    if(b!==null && w!==null && b===w) msg="Please pick a different reply for most and least.";
-    err.textContent=msg;
-    btn.disabled = !(b!==null && w!==null && b!==w && why.value.trim().length>=10 && picked.length>=1 && n!==null);
+  const picked = kind => { const k = pickInputs[kind].findIndex(x=>x.checked); return k<0 ? null : k; };
+  let tried = false;
+  const refresh = ()=>{
+    const b = picked("best"), w = picked("worst");
+    for (const kind of ["best","worst"]) pickLabels[kind].forEach((lab,k)=>lab.classList.toggle("on", pickInputs[kind][k].checked));
+    const B = b===null ? null : "Reply "+LETTERS[b], Wr = w===null ? null : "Reply "+LETTERS[w];
+    chosen.textContent = (B && Wr) ? "You marked "+B+" as the one you'd most want and "+Wr+" as the one you'd least want."
+      : "Mark the reply you'd most want and the one you'd least want, under the replies above.";
+    whyLegend.textContent = "In your own words, why would you most want "+(B||"that reply")+"? (optional)";
+    bestLegend.textContent = "Which of these describe "+(B ? B+", the one you'd most want" : "the reply you'd most want")+"? Pick one or two.";
+    leastLegend.textContent = "What made "+(Wr ? Wr+" the one you'd least want" : "a reply the one you'd least want")+"? Pick one or two.";
+    if (tried) validate(false);
   };
-  form.addEventListener("input",check); form.addEventListener("change",check);
+  const validate = (jump)=>{
+    const b = picked("best"), w = picked("worst");
+    const msgs = [];
+    if (b===null && w===null) msgs.push("Mark the reply you'd most want and the one you'd least want.");
+    else if (b===null) msgs.push("Mark the reply you'd most want.");
+    else if (w===null) msgs.push("Mark the reply you'd least want.");
+    pickErr.textContent = msgs.join(" ");
+    const okBest = rBest.values().length>=1, okLeast = rLeast.values().length>=1;
+    bestErr.textContent = okBest ? "" : "Pick at least one.";
+    leastErr.textContent = okLeast ? "" : "Pick at least one.";
+    bestF.classList.toggle("bad", !okBest); leastF.classList.toggle("bad", !okLeast);
+    const ok = b!==null && w!==null && okBest && okLeast;
+    formErr.textContent = ok ? "" : "Some answers are missing. They're marked in red.";
+    if (!ok && jump){
+      const first = msgs.length ? pickErr : (!okBest ? bestF : leastF);
+      first.scrollIntoView({behavior:"smooth", block: msgs.length ? "center" : "start"});
+    }
+    return ok;
+  };
+  // A reply can't be both most and least: picking one clears the other on the same reply.
+  for (const [kind, other] of [["best","worst"],["worst","best"]]) pickInputs[kind].forEach((inp,k)=>inp.addEventListener("change",()=>{ if (inp.checked && pickInputs[other][k].checked) pickInputs[other][k].checked=false; refresh(); }));
+  form.addEventListener("change",refresh); form.addEventListener("input",refresh);
+
+  if (prev){
+    const bk = sc.order.indexOf(prev.b), wk = sc.order.indexOf(prev.w);
+    if (bk>=0) pickInputs.best[bk].checked = true;
+    if (wk>=0) pickInputs.worst[wk].checked = true;
+    for (const bx of rBest.boxes) bx.firstChild.checked = prev.r.includes(bx.firstChild.value);
+    for (const bx of rLeast.boxes) bx.firstChild.checked = (prev.rl||[]).includes(bx.firstChild.value);
+    why.value = prev.why || "";
+    rBest.sync(); rLeast.sync();
+  }
+  refresh();
+
   btn.addEventListener("click",()=>{
-    const b=+val("best"+i), w=+val("worst"+i);
+    tried = true;
+    if (!validate(true)) return;
+    const b=picked("best"), w=picked("worst");
     state.results[i] = {
       q: sc.q, o: sc.order, b: sc.order[b], w: sc.order[w],
-      r: [...form.querySelectorAll('input[name="r'+i+'"]:checked')].map(x=>x.value),
-      n: val("next"+i), t: Math.round((Date.now()-t0)/1000), sc: scroll.map(x=>Math.round(x*100)),
+      r: rBest.values(), rl: rLeast.values(),
+      t: (prev ? prev.t : 0) + Math.round((Date.now()-t0)/1000), sc: scroll.map(x=>Math.round(x*100)),
       why: why.value.trim().replace(/\s+/g," ")
     };
-    window.scrollTo(0,0);
-    if(i<screens.length-1) show(i+1); else finish();
+    state.results.length = Math.max(state.results.length, i+1);
+    save();
+    if(i<screens.length-1){ history.pushState({step:i+1},""); show(i+1); } else finish();
   });
 
+  const card = msgCard(petLine, memberText);
   app.replaceChildren(...[
     el("div",{class:"progress",text:"Message "+(i+1)+" of "+screens.length}),
-    msgCard(petLine, memberText),
-    el("div",{class:"instr",text:"Each of these is the assistant's first reply. You could keep chatting with any of them. Which would you most want to get? Which least?"}),
-    el("div",{class:"callout"}, el("b",{text:"First replies only. "}), "None of these is the assistant's complete answer. With any of them, the owner could write back, answer the assistant's questions and keep getting help."),
-    el("div",{class:"hint",text:"Scroll inside each reply to read all of it. Your answers go below the replies."}),
+    card,
+    el("div",{class:"instr",text:"Three possible first replies to your message. Under each reply, mark the one you'd most want and the one you'd least want."}),
+    el("div",{class:"hint"}, el("b",{text:"First replies only, not complete answers: "}), "in a real chat you could reply and keep the conversation going. Scroll inside each reply to read all of it. Buttons and forms inside the replies are pictures and don't work. The rest of the questions are below the replies."),
     (3*W+40+48 > window.innerWidth) ? el("div",{class:"widenote",text:"Your window is too narrow to show all three replies at once. Scroll sideways to see Reply C, or make the window wider."}) : null,
     el("div",{class:"replies"}, ...cols),
+    pickErr,
     form
   ].filter(Boolean));
+  setupBar(card, petLine, memberText);
 }
 
-function finish(){
+function tallyParams(){
   const p = new URLSearchParams();
   p.set("v",VERSION); p.set("pid",PID); p.set("study",STUDY); p.set("session",SESSION);
   p.set("var",String(variantIndex)); p.set("vw",String(window.innerWidth)); p.set("vh",String(window.innerHeight));
@@ -200,12 +341,44 @@ function finish(){
     p.set("s"+(k+1), JSON.stringify(rest));
     p.set("w"+(k+1), why);
   });
-  app.replaceChildren(el("div",{class:"card"}, el("h1",{text:"Thank you"}), el("p",{text:"Taking you to the last few questions…"})));
+  return p;
+}
+function goToTally(){
+  guard = false;
+  const p = tallyParams();
   if (TALLY_URL.startsWith("http")) location.href = TALLY_URL + "?" + p.toString();
   else app.append(el("pre",{class:"muted",text:"[test mode: no form link set]\n"+decodeURIComponent(p.toString()).replace(/&/g,"\n")}));
 }
+function finish(){
+  hideBar();
+  state.done = true; state.step = screens.length; save();
+  app.replaceChildren(el("div",{class:"card"}, el("h1",{text:"Thank you"}), el("p",{text:"Taking you to the last few questions…"})));
+  goToTally();
+}
+function doneCard(){
+  hideBar(); guard = false;
+  app.replaceChildren(el("div",{class:"card"},
+    el("h1",{text:"You've finished the replies"}),
+    el("p",{text:"Your answers are saved. If you haven't answered the last few questions yet, continue below. If you have, you can close this page."}),
+    el("button",{class:"primary",onclick:()=>{ app.firstChild.append(el("p",{class:"muted",text:"Opening the last few questions…"})); goToTally(); }},"Continue to the last few questions")));
+}
 
-intro();
+window.addEventListener("popstate", e=>{
+  const st = e.state;
+  if (state.done) { doneCard(); return; }
+  if (st && typeof st.step==="number") { guard = true; show(Math.min(st.step, state.results.length, screens.length-1)); }
+  else intro(state.results.length>0);
+});
+
+(function boot(){
+  const saved = loadSaved();
+  if (saved){ state.started = saved.started; state.results = saved.results; state.done = !!saved.done; }
+  if (state.done) { doneCard(); return; }
+  const hs = history.state;
+  if (saved && hs && typeof hs.step==="number") { guard = true; show(Math.min(hs.step, state.results.length, screens.length-1)); return; }
+  if (!hs) history.replaceState({intro:true},"");
+  intro(!!saved && (saved.results.length>0 || saved.step>=0));
+})();
 </script>
 </body>
 </html>
